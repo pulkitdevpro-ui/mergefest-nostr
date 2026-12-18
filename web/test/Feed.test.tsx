@@ -464,7 +464,8 @@ it("keeps calendar cards separate and reporting available on threaded notes", ()
   };
   const reply = { ...post("Answer", NOW + 2), tags: [["e", root.id, "", "root"]] };
   send(relay, [reply, calendar, root]);
-  expect(screen.getAllByText("Report")).toHaveLength(2);
+  // Two notes and the calendar card can each be reported; only notes take replies.
+  expect(screen.getAllByText("Report")).toHaveLength(3);
   expect(screen.getAllByText("Reply")).toHaveLength(2);
   fireEvent.click(screen.getByText("Hide 1 reply"));
   expect(screen.getByText("Answer")).not.toBeVisible();

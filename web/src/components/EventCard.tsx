@@ -15,9 +15,11 @@ type Props = {
   handle?: string;
   canEdit?: boolean;
   onEdit?: (event: CalendarEvent) => void;
+  /** Extra actions, like reporting it or an admin's hide button. */
+  children?: React.ReactNode;
 };
 
-export function EventCard({ event, profile, handle, canEdit, onEdit }: Props) {
+export function EventCard({ event, profile, handle, canEdit, onEdit, children }: Props) {
   const [copied, setCopied] = useState(false);
   const name = profile?.name || handle || shortKey(event.pubkey);
   const { dateLabel, timeLabel } = formatEventSchedule(event);
@@ -131,6 +133,7 @@ export function EventCard({ event, profile, handle, canEdit, onEdit }: Props) {
               </button>
             )}
           </div>
+          {children}
         </div>
       </div>
     </article>

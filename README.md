@@ -107,7 +107,7 @@ They behave like one relay: a post sent to any of them reaches subscribers on al
 
 Set `CHAUPAL_ADMINS` to a comma-separated list of public keys in hex before starting the relay. Leave it empty to give nobody admin access. Never put secret keys in this setting.
 
-Signed-in members can choose **Report** below a post. Admins can open **Review reports**, refresh the list, and hide or unhide posts. The count is per distinct reporter. Hiding keeps the original post in SQLite so it can be restored.
+Signed-in members can choose **Report** below a post or a calendar event card, and from a post they can report the author's name and picture instead. Admins can open **Review reports**, refresh the list, and hide or unhide posts, profiles and calendar events. The count is per distinct reporter. Hiding keeps the original in SQLite so it can be restored. Profiles and calendar events can be replaced, so hiding one covers the author's slot, `(pubkey, kind, d)`: a new version stays hidden until an admin restores it, and restoring shows the latest version. A hidden profile's posts still show, under the author's handle, and a hidden event leaves the `.ics` feed.
 
 If you run a reverse proxy, preserve the public host and scheme for signed admin requests. The web feed uses subscription IDs starting with `chaupal-feed:` to receive `["VISIBILITY", subscription_id, version]` over the existing relay WebSocket. A changed version triggers a fresh query, including after a disconnect. Run one relay process for live updates. Older versions of the relay can serve stored reports and hidden posts. Do not run them against a moderated database.
 

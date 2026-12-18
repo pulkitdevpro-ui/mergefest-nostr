@@ -426,7 +426,16 @@ function PostList({
               handle={handles.get(event.pubkey)}
               canEdit={canEdit}
               onEdit={onEditEvent}
-            />
+            >
+              {secretKey && (
+                <Report
+                  event={event}
+                  relay={relay}
+                  secretKey={secretKey}
+                  canReportProfile={Boolean(profiles[event.pubkey])}
+                />
+              )}
+            </EventCard>
           );
         }
         const rows = threads.get(event.id);
@@ -490,7 +499,14 @@ function PostList({
                     </button>
                   )}
                 </div>
-                {secretKey && <Report post={event} relay={relay} secretKey={secretKey} />}
+                {secretKey && (
+                  <Report
+                    event={event}
+                    relay={relay}
+                    secretKey={secretKey}
+                    canReportProfile={Boolean(profiles[event.pubkey])}
+                  />
+                )}
               </Post>
             </div>
           );

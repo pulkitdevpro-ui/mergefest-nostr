@@ -16,7 +16,7 @@ from .auth import pubkey_from_header
 from .calendar import CALENDAR_KINDS, build_ics
 from .config import Settings
 from .relay import Relay
-from .store import Store
+from .store import PROFILE_KIND, Store
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -127,7 +127,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @admin.get("/reports")
     async def reports():
-        return JSONResponse(store.reported_posts(), headers={"Cache-Control": "no-store"})
+        return JSONResponse(store.reported(), headers={"Cache-Control": "no-store"})
 
     async def change_visibility(post_id: str, hidden: bool):
         if not store.set_hidden(post_id, hidden):
@@ -142,6 +142,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @admin.post("/posts/{post_id}/unhide")
     async def unhide(post_id: str):
         return await change_visibility(post_id, False)
+
+    # Profiles and calendar events are hidden by slot, so new versions stay hidden too.
+    async def change_slot(pubkey: str, kind: int, d: str, hidden: bool):
+        if not store.set_slot_hidden(pubkey, kind, d, hidden):
+            raise HTTPException(404, "not found")
+        relay.wake()
+        return {"pubkey": pubkey, "kind": kind, "d": d, "hidden": hidden}
+
+    @admin.post("/profiles/{pubkey}/hide")
+    async def hide_profile(pubkey: str):
+        return await change_slot(pubkey, PROFILE_KIND, "", True)
+
+    @admin.post("/profiles/{pubkey}/unhide")
+    async def unhide_profile(pubkey: str):
+        return await change_slot(pubkey, PROFILE_KIND, "", False)
+
+    # The "d" tag can hold any text, so it goes in the query string, which the admin signs.
+    @admin.post("/events/{kind}/{pubkey}/hide")
+    async def hide_event(kind: int, pubkey: str, d: str = ""):
+        return await change_slot(pubkey, kind, d, True)
+
+    @admin.post("/events/{kind}/{pubkey}/unhide")
+    async def unhide_event(kind: int, pubkey: str, d: str = ""):
+        return await change_slot(pubkey, kind, d, False)
 
     app.include_router(admin)
     return app

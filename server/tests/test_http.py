@@ -234,7 +234,8 @@ def test_admin_report_summary_and_visibility(client, store, settings, new_key, m
         assert response.headers["cache-control"] == "no-store"
         assert response.json() == [
             {
-                "post": post,
+                "type": "post",
+                "event": post,
                 "hidden": hidden,
                 "reporter_count": 2,
                 "reasons": ["impersonation", "other", "spam"],

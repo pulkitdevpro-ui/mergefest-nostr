@@ -365,7 +365,7 @@ class Relay:
         for event in events:
             await client.room.wait()
             # A moderator may have hidden a result while this waited for room.
-            if event["kind"] != 1 or not self.store.is_hidden(event["id"]):
+            if not self.store.hides(event):
                 client.answer("EVENT", sub_id, event)
         await client.room.wait()
         client.finish_load(sub_id)
@@ -444,7 +444,8 @@ class Relay:
 
         This isn't async on purpose: it can't wait for any client, so none can hold up the rest.
         """
-        if event["kind"] == 1 and self.store.is_hidden(event["id"]):
+        # A new version of a hidden profile or calendar event stays hidden too.
+        if self.store.hides(event):
             return
         event_json = to_json(event)
         loop = loop or asyncio.get_running_loop()
